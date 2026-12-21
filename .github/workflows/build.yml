@@ -17,13 +17,15 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '26'
       - name: Install dependencies
         run: npm ci
       - name: Lint
         run: npm run lint
       - name: Build
         run: npm run build
+      - name: Test
+        run: npm test
       - name: Pack npm package
         run: npm pack
       - name: Store npm package artifact
@@ -31,4 +33,3 @@ jobs:
         with:
           name: npm-package
           path: '*.tgz'
-
