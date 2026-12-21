@@ -6,8 +6,8 @@ import {defineConfig} from "eslint/config";
 export default defineConfig([
     {
         files: [
-            "jest.config.js",
-            "src/**/*.{js,mjs,cjs,ts,mts,cts}"
+            "src/**/*.{js,mjs,cjs,ts,mts,cts}",
+            "test/**/*.{js,mjs,cjs,ts,mts,cts}"
         ],
         plugins: {
             js
@@ -15,6 +15,10 @@ export default defineConfig([
         extends: ["js/recommended"],
         languageOptions: {globals: globals.browser},
         ignores: ["dist/**"]
+    },
+    {
+        files: ["test/**/*.{js,mjs,cjs,ts,mts,cts}"],
+        languageOptions: {globals: globals.node}
     },
     tseslint.configs.recommended,
 ]);

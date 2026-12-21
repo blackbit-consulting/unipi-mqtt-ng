@@ -1,9 +1,8 @@
-import {AsyncMqttClient, connect} from "async-mqtt"
+import {MqttClient, connect} from "mqtt";
 import {IMQTTConfig} from "../config/mqtt-config";
 import {EventEmitter} from "node:events";
 
-// This promise represents the running MQTT service
-let mqtt: AsyncMqttClient | null = null;
+let mqtt: MqttClient | null = null;
 let connected = false;
 const eventEmitter = new EventEmitter();
 
@@ -16,7 +15,7 @@ export async function startMQTT(mqttConfig: IMQTTConfig, evokId: string) {
     console.info("Starting MQTT service...");
 
     if (!mqtt) {
-        mqtt = connect(mqttConfig.brokerUrl, {
+        const client = connect(mqttConfig.brokerUrl, {
             username: mqttConfig.username,
             password: mqttConfig.password,
             clientId: mqttConfig.clientId,
@@ -27,23 +26,25 @@ export async function startMQTT(mqttConfig: IMQTTConfig, evokId: string) {
                 retain: true
             }
         });
-        mqtt.on("connect", () => {
+        mqtt = client;
+        client.on("connect", () => {
             connected = true;
             console.info("MQTT connected");
             eventEmitter.emit("connected");
         });
-        mqtt.on("disconnect", () => {
+        client.on("close", () => {
+            if (mqtt !== client) return;
             connected = false;
             console.info("MQTT disconnected");
             eventEmitter.emit("disconnected");
         });
-        mqtt.on("error", (err) => {
+        client.on("error", (err) => {
             connected = false;
             console.error("MQTT error:", err);
             eventEmitter.emit("error", err);
         });
-        await mqtt.subscribe("#");
-        mqtt.on("message", onMQTTMessage);
+        client.on("message", onMQTTMessage);
+        await client.subscribeAsync("#");
     }
 }
 
@@ -55,7 +56,8 @@ export async function stopMQTT() {
     if (mqtt) {
         const oldMqtt = mqtt;
         mqtt = null;
-        await oldMqtt.end();
+        connected = false;
+        await oldMqtt.endAsync();
     }
 }
 
@@ -85,7 +87,7 @@ function isText(val: unknown): boolean {
 export async function sendMQTTMessage(topic: string, message: unknown, retain: boolean = false): Promise<boolean> {
     if (mqtt && connected) {
         try {
-            await mqtt.publish(topic, !isText(message) ? JSON.stringify(message) : message as string, {retain});
+            await mqtt.publishAsync(topic, !isText(message) ? JSON.stringify(message) : message as string, {retain});
             console.debug(`Sent MQTT message on topic ${topic}: ${message}`);
             return true;
         } catch (err: unknown) {
