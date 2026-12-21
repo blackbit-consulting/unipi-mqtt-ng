@@ -4,6 +4,10 @@ This application bridges a Unipi device running Evok to an MQTT broker,
 enabling smart home automation and monitoring via [**Home Assistant**](https://www.home-assistant.io/).
 It is written in TypeScript and uses a YAML configuration file for setup.
 
+For development, CI uses Node.js 26. Run `npm test` to compile the project and
+run the tests with Node.js's built-in test runner. Tests in `test/` exercise the
+compiled JavaScript in `dist/`.
+
 It needs to connect to the Unipi Evok WebSocket API to receive
 real-time updates on device states and events.
 It will then publish this information to specified MQTT topics.
@@ -437,4 +441,3 @@ but not limited to the warranties of merchantability, fitness for a particular p
 In no event shall the authors or copyright holders be liable for any claim, damages or other liability,
 whether in an action of contract, tort or otherwise, arising from, out of or in connection with the software or
 the use or other dealings in the software.
-
