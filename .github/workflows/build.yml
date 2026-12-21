@@ -1,5 +1,11 @@
 name: Build and Package
 
+permissions:
+  contents: read
+  actions: write
+  id-token: write
+  attestations: write
+
 on:
   push:
     branches:
@@ -28,6 +34,10 @@ jobs:
         run: npm test
       - name: Pack npm package
         run: npm pack
+      - name: Generate artifact attestation
+        uses: actions/attest-build-provenance@v1
+        with:
+          subject-path: '*.tgz'
       - name: Store npm package artifact
         uses: actions/upload-artifact@v4
         with:
